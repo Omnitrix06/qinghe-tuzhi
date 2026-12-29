@@ -33,7 +33,7 @@ function historyRow(v){
  return '<div class="record '+(t==T?'here':'')+'">'+link(url(t,P||ids[0],mapOf(P||ids[0])),d+'回 · '+l)+'<p>'+esc(s)+'</p><small>'+ids.map(i=>toPlace(i,t)).join('')+'</small></div>'
 }
 function home(){
- let h=zone==0?'清河县城':zone==1?'近郊山川':'卷外行旅'
+ let h=zone==0?'清河县城':zone==1?'近郊山川':'外埠行旅'
  let current=D.times.filter(e=>timeFor(e[0])==T||!moments[ch()]&&parseInt(e[0])==ch())
  return '<div class="maphead"><div class="row"><h1>'+h+'</h1>'+[0,1,2].map((z,i)=>link(url(T,0,z),['城内','城郊','外埠'][i],z==zone?'selected chip':'chip')).join('')+'</div><div class="row">'+btn('directory()','地点录')+btn('chooseRoute()','寻路漫游','primary')+'</div></div>'+
  mapView()+'<div class="under"><span>按叙事关系推定位置 · 点宅院或地名可入内</span>'+source(ch())+'</div>'+
@@ -99,12 +99,15 @@ function peoplePage(){
  return head('人物别卷 · 三十六人','衣冠谱','同一个人依回次换装。姓名下标明图数，点开可看服饰、容貌依据及同回情节。')+
  '<section class="portraits">'+D.people.map(([name],i)=>{let ll=D.looks.filter(x=>x[0]==i+1);return '<a href="#person/'+(i+1)+'">'+art(i<6&&M['portrait1_'+i]?'portrait1_'+i:ll[0][5],'',name)+'<b>'+name+'</b><small>'+ll.length+' 套</small></a>'}).join('')+'</section>'+head('正文人名补检','更多人物','以下是字面命中，可查所在回次。此栏包括别号、称谓和未单独绘像的人物。')+'<div class="row">'+[...new Set(D.chapters.flatMap(y=>y.others))].map(qlink).join('')+'</div>'
 }
+let attestedOnly=false
+function pickWardrobe(){attestedOnly=!attestedOnly;render()}
 function personPage(i){
- let [name,aliases,src,face]=D.people[i-1],list=D.looks.filter(x=>x[0]==i),ns=D.chapters.filter(c=>c.names.includes(i))
+ let [name,aliases,src,face]=D.people[i-1],all=D.looks.filter(x=>x[0]==i),list=all.filter(v=>!attestedOnly||v[6]=='原文有据'||v[6]=='部分有据'),ns=D.chapters.filter(c=>c.names.includes(i))
  return '<div class="row">'+link('#people','← 全部人物','chip')+link('#person/'+(i==36?1:i+1),'下一位 →','chip')+'</div>'+
  '<section class="identity">'+(i<=6&&M['portrait1_'+(i-1)]?art('portrait1_'+(i-1)):'')+'<div>'+head('衣冠别卷 · '+list.length+' 套',name,face)+
  '<div class="row">'+(src?src.split(',').map(n=>source(+n)).join(''):'')+'</div></div></section>'+
  '<p class="quiet">形貌参考叙述与书中人的观察。第29回取外貌描写，略去命理判断。细小痣点、眉形及纹样以文字为准。推绘的衣装用于交代处境，所列颜色不作原文断言。</p>'+
+ '<div class="row">'+btn('pickWardrobe()',attestedOnly?'显示全部穿搭':'只看崇祯本有衣饰依据的图','primary')+'<small>当前 '+list.length+' / '+all.length+' 套。'+(attestedOnly?'含部分有据，补绘处见图注。':'含参绘和推定。')+'</small></div><br>'+(list.length?'':'<p>该人物暂未单列有明确衣饰依据的图。可切回全部穿搭查看推绘。</p>')+
  '<div class="fashion">'+list.map(x=>{let [id,n,b,t,v,k,r,w]=x;return '<article>'+gallery(k,t,'第'+n+'回 · '+where(b))+tag(r,r=='原文有据'?'':'muted')+'<p>'+v+'</p>'+(w.length?'<small>检字「'+w[0]+'」 · 正文第'+w[1]+'段</small>':'')+'<div class="row">'+toCh(n)+(b?toPlace(b,n,'进此地'):'')+source(n)+'</div></article>'}).join('')+'</div>'+
  '<h3>正文姓名与别称命中 · '+ns.length+' 回</h3><div class="row">'+ns.map(x=>toCh(x.n)).join('')+'</div>'
 }
@@ -115,7 +118,7 @@ function storyPage(v){
  '<div class="chapters">'+D.chapters.slice(start-1,start+9).map(y=>'<a href="#chapter/'+y.n+'">'+art(ep(y.n)[3],'',ep(y.n)[2])+'<b>第'+y.n+'回　'+ep(y.n)[2]+'</b><small>'+y.title+'</small></a>').join('')+'</div>'
 }
 function witness(r){
- return '<div class="note"><b>原回定位</b>　崇祯本正文第'+r.witness[1]+'段，可查「'+r.witness[0]+'」。'+source(r.n)+'<br><small>对校本回目　'+r.alt+'　<a href="'+r.b+'" target="_blank" rel="noopener">词话本原卷 ↗</a></small></div>'
+ return '<div class="note"><b>原回检字</b>　崇祯本正文第'+r.witness[1]+'段，可查「'+r.witness[0]+'」。'+source(r.n)+'<br><small>对校本回目　'+r.alt+'　<a href="'+r.b+'" target="_blank" rel="noopener">词话本原卷 ↗</a></small></div>'
 }
 function chapterPage(n){
  let r=D.chapters[n-1],sc=D.episodes.filter(x=>x[0]==n),looks=D.looks.filter(x=>x[1]==n),rooms=D.rooms.filter(x=>x[1]==n),ev=D.times.filter(x=>parseInt(x[0])==n),bs=D.builds.map((b,i)=>b[2].includes(n)?toPlace(i+1,n):'').join('')
@@ -152,7 +155,7 @@ function searchPage(q){
 function auditPage(){
  return '<div class="readable">'+head('读图凡例','版本与图证','据维基文库《金瓶梅》崇祯本一百回建图。万历词话本用于对校。每一回均保存两个来源的修订版本链接。')+
  '<h2>图上哪些能确定</h2><p>文字以崇祯本为先。见于正文的门面、层进、衣色和器物按回列入，画中比例、人物五官细部、没有记载的室内配置与颜色均有推绘。部分穿搭据词话本补绘并标注。绘画为 AI 辅助创作，借鉴《未尽》的工笔线描和淡彩，局部仍可能与文字有出入。</p><p>城里街巷、门牌位置和路线是便于游览的示意。玉皇庙在东门外，郊野图以分区示位。院落图不作测绘图使用，先后出现的宅名可用于跨回定位。地图上的局部画幅提示当前的营业、施工和仪式状态。</p>'+
- '<h2>校读记录</h2><p>两本逐回提取正文，保留短句，剔除导航及脚注。对照时简化字形，合并部分异写并去除非汉字，再逐回做序列比对。下表列出归一字数和差异块数。章回错位、删改和异体都可能形成差异，不能据此判作错字。尚未与刻本影印页逐字人工校勘。</p>'+
+ '<h2>服饰依据</h2><p>148 套中，26 套有明确文字依据，25 套为部分有据，8 套参照词话本，89 套按人物处境推绘。进入具体人物后，可只看底本有衣饰依据的图。服饰说明里的检字与段号用于回查，精确到配饰和针法仍须核对正文。</p><h2>校读记录</h2><p>两本逐回提取正文，保留短句，剔除导航及脚注。对照时简化字形，合并部分异写并去除非汉字，再逐回做序列比对。下表列出归一字数和差异块数。章回错位、删改和异体都可能形成差异，不能据此判作错字。尚未与刻本影印页逐字人工校勘。</p>'+
  '<p>例一，第1回以玉皇庙结义起笔，打虎另列副图。例二，第15回的沉香、绿、大红比甲分属李娇儿、孟玉楼、潘金莲。例三，第91回崇祯本写金梁冠和大红通袖袍，柳黄裙取自词话本。第96回分别列春梅入门与更衣后的两套衣裙。</p>'+
  '<p>已画 '+D.episodes.length+' 幅情节、'+D.people.length+' 位主要人物、'+D.looks.length+' 套衣冠、'+D.builds.length+' 处地点。正文提到的人物和地点多于图数，未逐一绘制全书每次出入和换装。图目内外均可按已收关键词检索。</p>'+
  '<div class="tablewrap"><table><thead><tr><th>回</th><th>崇祯本回目</th><th>底本</th><th>词话本</th><th>差异块</th></tr></thead><tbody>'+D.chapters.map(r=>'<tr><td>'+r.n+'</td><td>'+link('#chapter/'+r.n,r.title)+'</td><td><a target="_blank" href="'+r.a+'">'+r.nc+' ↗</a></td><td><a target="_blank" href="'+r.b+'">'+r.nw+' ↗</a></td><td>'+r.blocks+'</td></tr>').join('')+'</tbody></table></div><p>原著署兰陵笑笑生。电子转录来源为维基文库贡献者，各回链接指向固定修订。转录与其改编部分按 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 分享。</p></div>'

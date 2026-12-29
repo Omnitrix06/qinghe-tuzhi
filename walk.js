@@ -95,8 +95,8 @@ function patch(i,k,x,y,w,h){
  return '<span class="patch" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%">'+art(k)+'</span>'
 }
 function changes(){
- if(zone==1)return patch(9,(t<35?'s6_6':t<48?'ex4_5':ch()==65?'s7_3':'ex1_8'),0,45,39,42)+patch(10,t<89?'ex4_6':'ex2_0',56,48,39,40)
  let s='',t=T
+ if(zone==1)return patch(9,(t<35?'s6_6':t<48?'ex4_5':ch()==65?'s7_3':'ex1_8'),0,45,39,42)+patch(10,t<89?'ex4_6':'ex2_0',56,48,39,40)
  if(t<19||t>=62&&t<68||t>=79.5&&t<81||t>=96||ch()==19||ch()==91)s+=patch(1,t<16?'up1_7':t<19?(t<16.5?'ex4_0':'ex4_1'):ch()==19?'ex3_6':t<81?'ex3_7':ch()==91?'up1_8':t<100?'ex3_8':t<100.5?'ex4_8':'up1_8',17,27,25,25)
  if(t>=13&&t<19)s+=patch(2,stage(2)[0],12,26,13,14)
  if(t<33.5||t>=81)s+=patch(3,t>=17.5&&t<19.5?'ex4_2':'ex1_2',61,42,19,16)

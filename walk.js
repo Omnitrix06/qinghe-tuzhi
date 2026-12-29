@@ -105,7 +105,8 @@ function changes(){
  if(t>=59)s+=patch(20,t>=61?'ex4_7':'ex3_1',49,65,10,12)
  if(t>=92)s+=patch(14,'up1_6',34,67,12,11)
  if(ch()==6||ch()==8||ch()==9||ch()==87)s+=patch(5,stage(5)[0],13,65,12,13)
- if(t>=39)s+=patch(7,t>=81?'s5_7':'ex1_6',83,40,11,12)
+ if(t>=86)s+=patch(6,'suppplan_0',5,69,10,12)
+ if(t>=39)s+=patch(7,t>=81?'s5_7':t>=48?'suppplan_1':'ex1_6',83,40,11,12)
  return s
 }
 function mapView(){
@@ -113,13 +114,14 @@ function mapView(){
  let a=Object.keys(marks).map(Number).filter(i=>mapOf(i)==zone)
  if(zone==2)return '<div class="grid away">'+seq(5,k=>{let i=25+k;return '<a href="'+url(T,i,2)+'">'+art(stage(i)[0])+'<h3>'+where(i)+'</h3><small>'+D.builds[i-1][1]+'</small></a>'})+'</div>'
  let b=a.map(i=>{
- let [x,y,l,w,h]=marks[i],lit=ep()[1]==i||D.times.some(e=>timeFor(e[0])==T&&e[1].includes(i))
+ let [x,y,l,w,h]=marks[i],lit=byStory(ch()).some(e=>e[1]==i)||D.times.some(e=>timeFor(e[0])==T&&e[1].includes(i))
  if(i==2&&T>=16)l='花宅旧址'
  if(i==4&&T>=60&&T<81)l='缎铺'
  if(i==3&&T>=18&&T<19.5)l='蒋氏药铺'
  if(i==3&&T>=33.5&&T<81)l='丝绵铺'
+ if(i==6&&T>=86)l='王婆磨房'
  if(i==20&&T>=61)l='杂货铺'
- return '<a class="pin '+(lit?'on':'')+'" data-place="'+i+'" href="'+url(T,i)+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%" title="'+esc(where(i)+' · '+stage(i)[1])+'"><span>'+l+'</span></a>'
+ return '<a class="pin '+(lit?'on':'')+'" data-place="'+i+'" href="'+url(T,i)+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%" title="'+esc(where(i)+' · '+stage(i)[1])+'"><span>'+l+(byStory(ch()).some(e=>e[1]===i)?' · '+byStory(ch()).filter(e=>e[1]===i).length:'')+'</span></a>'
  }).join('')
  return '<div class="chart"><div class="mapview"><div class="field '+(labels?'':'hide')+'"><img draggable="false" class="base" src="art/'+(zone?'suburb':'map')+'.webp" alt="清河城与郊野位置推绘">'+changes()+b+layer()+'</div></div>'+
  (tour?walking():'')+'<div class="tools"><span>朱签为本回相关地点 · 可拖动</span><div>'+controls+'</div></div></div>'
